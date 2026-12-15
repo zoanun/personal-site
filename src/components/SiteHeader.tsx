@@ -8,12 +8,16 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
+import { clsx } from "clsx";
 import { snapToId } from "@/lib/snapScroll";
+import { accentStyle } from "@/lib/accent";
 
 export interface NavItemConfig {
   label: string;
   href: string;
   id: string;
+  /** 版块主色色相,当前版块的导航项用它着色 */
+  hue: number;
 }
 
 interface SiteHeaderProps {
@@ -68,13 +72,12 @@ export function SiteHeader({ items }: SiteHeaderProps): ReactElement {
 
   return (
     <header
-      className={
-        scrolled
-          ? "sticky top-0 z-50 backdrop-blur-md bg-background/70 border-b border-border transition-colors"
-          : "sticky top-0 z-50 backdrop-blur-md bg-background/70 border-b border-transparent transition-colors"
-      }
+      className={clsx(
+        "sticky top-0 z-50 backdrop-blur-md bg-background/70 border-b transition-colors",
+        scrolled ? "border-border" : "border-transparent",
+      )}
     >
-      <div className="mx-auto w-full max-w-5xl px-6 sm:px-8 lg:px-12 h-14 flex items-center justify-between">
+      <div className="mx-auto w-full max-w-6xl px-6 sm:px-8 lg:px-12 h-14 flex items-center justify-between">
         <a
           href={isHome ? "#top" : "/"}
           aria-label="返回顶部"
@@ -94,7 +97,7 @@ export function SiteHeader({ items }: SiteHeaderProps): ReactElement {
           </span>
         </a>
 
-        <nav className="flex items-center gap-5 sm:gap-7">
+        <nav className="flex items-center gap-1 sm:gap-2">
           {items.map((item) => (
             <a
               key={item.id}
@@ -107,12 +110,21 @@ export function SiteHeader({ items }: SiteHeaderProps): ReactElement {
                     }
                   : undefined
               }
-              className={
+              style={accentStyle(item.hue)}
+              className={clsx(
+                "accent inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs sm:text-sm tracking-tight transition-colors",
                 currentSectionId === item.id
-                  ? "font-mono text-xs sm:text-sm tracking-tight text-foreground transition-colors"
-                  : "font-mono text-xs sm:text-sm tracking-tight text-muted hover:text-foreground transition-colors"
-              }
+                  ? "bg-hue-soft text-hue-ink"
+                  : "text-muted hover:text-foreground",
+              )}
             >
+              <span
+                aria-hidden
+                className={clsx(
+                  "h-1.5 w-1.5 rounded-full bg-hue transition-opacity",
+                  currentSectionId === item.id ? "opacity-100" : "opacity-40",
+                )}
+              />
               {item.label}
             </a>
           ))}

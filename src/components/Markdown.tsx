@@ -12,7 +12,7 @@ interface MarkdownProps {
 }
 
 const linkClass =
-  "underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground transition";
+  "text-hue-ink underline decoration-hue-line decoration-2 underline-offset-4 hover:decoration-hue transition";
 
 function MarkdownLink(props: ComponentProps<"a">): ReactElement {
   const href = props.href ?? "";

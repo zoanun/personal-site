@@ -6,8 +6,8 @@
   --muted: #6b7280;
   --border: rgba(10, 10, 10, 0.08);
   --accent: #0a0a0a;
-  --glow-1: rgba(99, 102, 241, 0.18);
-  --glow-2: rgba(236, 72, 153, 0.12);
+  --glow-1: rgba(251, 146, 60, 0.20);
+  --glow-2: rgba(168, 85, 247, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,8 +17,29 @@
     --muted: #8a8a8a;
     --border: rgba(255, 255, 255, 0.08);
     --accent: #ffffff;
-    --glow-1: rgba(120, 119, 198, 0.22);
-    --glow-2: rgba(255, 119, 198, 0.14);
+    --glow-1: rgba(251, 146, 60, 0.16);
+    --glow-2: rgba(168, 85, 247, 0.18);
+  }
+}
+
+/* ─── 版块主色 ───────────────────────────────────
+ * 元素上设 --hue(OKLCH 色相)并加 .accent 类,就得到这一组颜色令牌。
+ * 自定义属性里的 var() 在声明它的元素上求值,所以令牌必须写在 .accent 上,
+ * 子元素改 --hue 才会重新算;:root 上的是没有版块时的默认色(靛蓝)。 */
+:root, .accent {
+  --accent-strong: oklch(0.66 0.17 var(--hue, 270));
+  --accent-ink: oklch(0.48 0.15 var(--hue, 270));
+  --accent-soft: oklch(0.965 0.025 var(--hue, 270));
+  --accent-line: oklch(0.87 0.07 var(--hue, 270));
+  --accent-glow: oklch(0.7 0.17 var(--hue, 270) / 0.35);
+}
+@media (prefers-color-scheme: dark) {
+  :root, .accent {
+    --accent-strong: oklch(0.72 0.16 var(--hue, 270));
+    --accent-ink: oklch(0.83 0.12 var(--hue, 270));
+    --accent-soft: oklch(0.26 0.045 var(--hue, 270));
+    --accent-line: oklch(0.4 0.08 var(--hue, 270));
+    --accent-glow: oklch(0.6 0.17 var(--hue, 270) / 0.35);
   }
 }
 
@@ -28,6 +49,10 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-hue: var(--accent-strong);
+  --color-hue-ink: var(--accent-ink);
+  --color-hue-soft: var(--accent-soft);
+  --color-hue-line: var(--accent-line);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -88,6 +113,56 @@ body {
   -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
 }
 
+/* 首页主标题:三个版块主色的渐变(--g1/--g2/--g3 由 page.tsx 按 card.md 的 hue 注入) */
+.hero-gradient {
+  background-image: linear-gradient(
+    100deg,
+    oklch(0.62 0.19 var(--g1, 45)) 0%,
+    oklch(0.55 0.2 var(--g2, 295)) 50%,
+    oklch(0.6 0.15 var(--g3, 160)) 100%
+  );
+}
+@media (prefers-color-scheme: dark) {
+  .hero-gradient {
+    background-image: linear-gradient(
+      100deg,
+      oklch(0.78 0.15 var(--g1, 45)) 0%,
+      oklch(0.74 0.16 var(--g2, 295)) 50%,
+      oklch(0.8 0.13 var(--g3, 160)) 100%
+    );
+  }
+}
+
+/* 首页每一屏右上角的版块色光晕 */
+.section-glow {
+  position: absolute;
+  top: 10%;
+  right: -10%;
+  width: 55vw;
+  height: 55vw;
+  max-width: 720px;
+  max-height: 720px;
+  border-radius: 9999px;
+  background: var(--accent-glow);
+  filter: blur(120px);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 详情页顶部的版块色渐变带 */
+.note-glow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 420px;
+  background:
+    radial-gradient(ellipse 60% 100% at 20% 0%, var(--accent-glow), transparent 70%),
+    linear-gradient(to bottom, var(--accent-soft), transparent);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: -1;
+}
+
 /* 光标闪烁 */
 @keyframes blink {
   0%, 49% { opacity: 1; }
@@ -122,21 +197,34 @@ body {
 /* ─── 详情页正文(.prose) ────────────────────────── */
 .prose {
   max-width: 65ch;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--foreground);
 }
 .prose h1 {
-  font-size: 2.25rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  margin: 2rem 0 1rem;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0 0 1.25rem;
 }
 .prose h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: -0.015em;
-  margin: 2.5rem 0 1rem;
+  margin: 2.75rem 0 1rem;
   scroll-margin-top: 5rem;
+}
+/* 二级标题前的版块色短竖条 */
+.prose h2::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 1.1em;
+  border-radius: 9999px;
+  background: var(--accent-strong);
 }
 .prose h3 {
   font-size: 1.15rem;
@@ -148,26 +236,56 @@ body {
   margin: 1rem 0;
   color: var(--muted);
 }
-.prose a {
+.prose strong {
   color: var(--foreground);
+  font-weight: 600;
+}
+.prose a {
+  color: var(--accent-ink);
   text-decoration: underline;
-  text-decoration-color: rgb(0 0 0 / 0.3);
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 2px;
   text-underline-offset: 4px;
   transition: text-decoration-color 0.2s;
 }
 .prose a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--accent-strong);
 }
 .prose ul, .prose ol {
   margin: 1rem 0;
   padding-left: 1.5rem;
   color: var(--muted);
 }
+/* Tailwind 的 preflight 去掉了列表符号,正文里要加回来 */
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
 .prose li {
+  margin: 0.35rem 0;
+  padding-left: 0.25rem;
+}
+.prose li::marker {
+  color: var(--accent-strong);
+}
+.prose hr {
+  margin: 2.5rem 0;
+  border-color: var(--border);
+}
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 3px solid var(--accent-strong);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--accent-soft);
+}
+.prose blockquote p {
   margin: 0.25rem 0;
 }
 .prose img {
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   margin: 1.5rem 0;
   max-width: 100%;
   height: auto;
@@ -175,37 +293,55 @@ body {
 .prose table {
   width: 100%;
   margin: 1.5rem 0;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
   font-size: 0.95em;
 }
 .prose th, .prose td {
   border-bottom: 1px solid var(--border);
-  padding: 0.5rem 0.75rem;
+  padding: 0.6rem 0.9rem;
   text-align: left;
+  vertical-align: top;
+}
+.prose tr:last-child td {
+  border-bottom: none;
 }
 .prose th {
   font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
 }
 /* 首列多是「分类 / 名称」这类短标签。中文逐字可断行,自动列宽会把它压到一个字宽,这里禁止换行 */
 .prose th:first-child, .prose td:first-child {
   white-space: nowrap;
 }
+.prose td:first-child {
+  font-weight: 500;
+}
 .prose code {
-  background: rgb(0 0 0 / 0.06);
-  padding: 0.1em 0.3em;
-  border-radius: 0.25rem;
-  font-size: 0.92em;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  font-size: 0.9em;
   font-family: var(--font-mono);
 }
 .prose pre {
-  background: rgb(0 0 0 / 0.06);
-  padding: 1rem;
-  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.04);
+  border: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
   overflow-x: auto;
   margin: 1.5rem 0;
+  font-size: 0.9em;
+  line-height: 1.6;
 }
 .prose pre code {
   background: transparent;
+  color: inherit;
   padding: 0;
 }
 .prose .wiki-link-broken {
@@ -213,10 +349,19 @@ body {
   text-decoration: line-through;
 }
 @media (prefers-color-scheme: dark) {
-  .prose code, .prose pre {
-    background: rgb(255 255 255 / 0.08);
+  .prose pre {
+    background: rgb(255 255 255 / 0.04);
   }
   .prose .wiki-link-broken {
     color: #ff6b6b;
   }
+}
+
+/* 卡片整卡可点(标题链接的 ::after 盖满卡片),描述里的链接要浮到它上面才点得到 */
+.card-desc a {
+  position: relative;
+  z-index: 10;
+}
+.card-desc p {
+  margin: 0;
 }

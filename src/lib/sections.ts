@@ -3,11 +3,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { cache } from "react";
+import { resolveHue } from "@/lib/accent";
 
 export interface SectionMeta {
   slug: string;
   nav: string;
   order: number;
+  /** 版块主色色相(OKLCH hue),card.md frontmatter `hue`;没写时按顺序取默认色 */
+  hue: number;
 }
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
@@ -32,7 +35,8 @@ async function readCardMeta(slug: string): Promise<SectionMeta | null> {
     }
     return null;
   }
-  return { slug, nav, order };
+  const hue = typeof data.hue === "number" ? data.hue : Number.NaN;
+  return { slug, nav, order, hue };
 }
 
 export const loadSections = cache(async (): Promise<SectionMeta[]> => {
@@ -48,11 +52,16 @@ export const loadSections = cache(async (): Promise<SectionMeta[]> => {
   const metas = await Promise.all(candidates.map(readCardMeta));
   return metas
     .filter((m): m is SectionMeta => m !== null)
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.order - b.order)
+    .map((m, i) => ({ ...m, hue: resolveHue(m.hue, i) }));
 });
 
 export async function getSectionSlugs(): Promise<string[]> {
   return (await loadSections()).map((s) => s.slug);
+}
+
+export async function getSectionMeta(slug: string): Promise<SectionMeta | undefined> {
+  return (await loadSections()).find((s) => s.slug === slug);
 }
 
 export async function isKnownSection(slug: string): Promise<boolean> {

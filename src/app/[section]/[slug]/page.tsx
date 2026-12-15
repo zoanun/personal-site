@@ -6,7 +6,9 @@ import { NoteRenderer } from "@/components/NoteRenderer";
 import { Backlinks } from "@/components/Backlinks";
 import { loadVault, loadNoteBody } from "@/lib/vault";
 import { loadSection } from "@/lib/content";
-import { isKnownSection } from "@/lib/sections";
+import { getSectionMeta, isKnownSection } from "@/lib/sections";
+import { metaChips } from "@/lib/chips";
+import { resolveWikiLink } from "@/lib/remark-wiki-link";
 
 export async function generateStaticParams(): Promise<Array<{ section: string; slug: string }>> {
   const vault = await loadVault();
@@ -38,12 +40,27 @@ export default async function NotePage({ params }: PageProps): Promise<ReactElem
   const card = await loadSection(section);
   const vault = await loadVault();
   const incoming = vault.backlinks.get(`${section}/${slug}`) ?? [];
+  const meta = await getSectionMeta(section);
+
+  // 首页卡片标题链到这篇笔记时,详情页沿用那张卡片的图标和标签
+  const ownUrl = `/${section}/${slug}`;
+  const cardItem = card.items.find(
+    (item) =>
+      item.link !== undefined &&
+      resolveWikiLink(item.link, { currentSection: section, vault, attachmentBase: "/_attachments" }).url === ownUrl,
+  );
 
   return (
     <NoteShell
       section={section}
       sectionHeading={card.heading}
+      hue={meta?.hue ?? 0}
       noteTitle={note.ref.title}
+      card={
+        cardItem
+          ? { icon: cardItem.icon, title: cardItem.title, chips: metaChips(cardItem.meta) }
+          : undefined
+      }
       backlinks={<Backlinks links={incoming} />}
     >
       <NoteRenderer body={note.body} currentSection={section} vault={vault} />

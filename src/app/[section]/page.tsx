@@ -6,7 +6,8 @@ import { NoteRenderer } from "@/components/NoteRenderer";
 import { Backlinks } from "@/components/Backlinks";
 import { loadVault, loadNoteBody } from "@/lib/vault";
 import { loadSection } from "@/lib/content";
-import { getSectionSlugs, isKnownSection } from "@/lib/sections";
+import { getSectionMeta, getSectionSlugs, isKnownSection } from "@/lib/sections";
+import { ProjectCards } from "@/components/ProjectCards";
 
 export async function generateStaticParams(): Promise<Array<{ section: string }>> {
   return (await getSectionSlugs()).map((s) => ({ section: s }));
@@ -34,12 +35,21 @@ export default async function SectionIndexPage({ params }: PageProps): Promise<R
   const vault = await loadVault();
   const indexKey = `${section}/INDEX`;
   const incoming = vault.backlinks.get(indexKey) ?? [];
+  const meta = await getSectionMeta(section);
 
   return (
     <NoteShell
       section={section}
       sectionHeading={card.heading}
+      hue={meta?.hue ?? 0}
       noteTitle={undefined}
+      after={
+        card.items.length > 0 ? (
+          <div className="mt-10">
+            <ProjectCards items={card.items} vault={vault} currentSection={section} clampDesc={false} maxColumns={2} />
+          </div>
+        ) : undefined
+      }
       backlinks={<Backlinks links={incoming} />}
     >
       <NoteRenderer body={note.body} currentSection={section} vault={vault} />

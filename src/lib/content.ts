@@ -19,12 +19,39 @@ export interface SectionItem {
   title: string;
   meta?: string;
   desc: string;
+  /** 标题写成 `## [[目标|显示]]` 时,这里是 `目标|显示` 的原文,由页面用 vault 解析成整张卡片的链接 */
+  link?: string;
+  /** card.md frontmatter `icons` 里按标题配的图标名(lucide 图标名,如 Swords) */
+  icon?: string;
 }
 
 export interface SectionContent {
   heading: string;
   empty: string;
   items: SectionItem[];
+  /** 版块主色的色相(OKLCH hue,0–360),card.md frontmatter `hue` */
+  hue?: number;
+}
+
+const HEADING_WIKI_LINK_RE = /^\[\[([^\]]+)\]\]$/;
+
+/** `## [[防线]]` → { title: "防线", link: "防线" };`## [[LLM Wiki|知识库]]` → { title: "知识库", link: "LLM Wiki|知识库" } */
+export function parseItemHeading(text: string): { title: string; link?: string } {
+  const m = text.match(HEADING_WIKI_LINK_RE);
+  if (!m) return { title: text };
+  const raw = m[1].trim();
+  const [target, ...display] = raw.split("|");
+  const title = (display.length > 0 ? display.join("|") : target).trim();
+  return { title, link: raw };
+}
+
+function readIcons(value: unknown): Record<string, string> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof v === "string" && v.trim()) out[k.trim()] = v.trim();
+  }
+  return out;
 }
 
 function plainText(node: { children?: Array<{ type: string; value?: string; children?: Array<{ type: string; value?: string }> }> }): string {
@@ -57,6 +84,7 @@ export function parseSection(markdown: string): SectionContent {
   const { data, content } = matter(markdown);
   const tree = remark().parse(content) as Root;
 
+  const icons = readIcons(data.icons);
   const items: SectionItem[] = [];
   let currentTitle: string | null = null;
   let currentChildren: RootContent[] = [];
@@ -72,10 +100,13 @@ export function parseSection(markdown: string): SectionContent {
         descChildren = descChildren.slice(1);
       }
     }
+    const { title, link } = parseItemHeading(currentTitle);
     items.push({
-      title: currentTitle,
+      title,
       meta,
       desc: stringifyChildren(descChildren),
+      link,
+      icon: icons[title],
     });
     currentTitle = null;
     currentChildren = [];
@@ -96,6 +127,7 @@ export function parseSection(markdown: string): SectionContent {
     heading: String(data.heading ?? ""),
     empty: String(data.empty ?? ""),
     items,
+    hue: typeof data.hue === "number" ? data.hue : undefined,
   };
 }
 

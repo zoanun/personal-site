@@ -31,6 +31,7 @@ export default async function RootLayout({
     label: s.nav,
     href: `#${s.slug}`,
     id: s.slug,
+    hue: s.hue,
   }));
   return (
     <html
