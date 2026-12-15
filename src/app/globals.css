@@ -186,6 +186,10 @@ body {
 .prose th {
   font-weight: 600;
 }
+/* 首列多是「分类 / 名称」这类短标签。中文逐字可断行,自动列宽会把它压到一个字宽,这里禁止换行 */
+.prose th:first-child, .prose td:first-child {
+  white-space: nowrap;
+}
 .prose code {
   background: rgb(0 0 0 / 0.06);
   padding: 0.1em 0.3em;
