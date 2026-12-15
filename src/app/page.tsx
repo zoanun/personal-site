@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { clsx } from "clsx";
 import { ArrowRight } from "lucide-react";
 import { ChevronDownLink } from "@/components/ChevronDownLink";
@@ -13,7 +13,7 @@ import {
   type SectionContent,
   type SectionSlug,
 } from "@/lib/content";
-import { accentStyle, DEFAULT_HUES } from "@/lib/accent";
+import { accentStyle, gradientStyle } from "@/lib/accent";
 import { hasIndex, loadVault, type VaultIndex } from "@/lib/vault";
 import { loadSections, type SectionMeta } from "@/lib/sections";
 
@@ -94,11 +94,6 @@ function SectionPanel({ section, order, deepHref, vault, currentSection }: Secti
 }
 
 /** 主标题渐变用前三个版块的主色,改了 card.md 的 hue 标题颜色跟着变 */
-function heroGradientStyle(metas: SectionMeta[]): CSSProperties {
-  const [a, b, c] = [0, 1, 2].map((i: number) => metas[i]?.hue ?? DEFAULT_HUES[i]);
-  return { "--g1": String(a), "--g2": String(b), "--g3": String(c) } as CSSProperties;
-}
-
 interface HeroSectionTilesProps {
   metas: SectionMeta[];
   sections: SectionContent[];
@@ -172,7 +167,7 @@ export default async function Home(): Promise<ReactElement> {
           <h1 className="mt-8 max-w-4xl text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.2] text-balance">
             <span
               className="hero-gradient bg-clip-text text-transparent"
-              style={heroGradientStyle(sectionMetas)}
+              style={gradientStyle(sectionMetas.map((m: SectionMeta) => m.hue))}
             >
               {hero.headline}
             </span>

@@ -15,3 +15,9 @@ export function resolveHue(hue: number | undefined, index: number): number {
 export function accentStyle(hue: number): CSSProperties {
   return { "--hue": String(hue) } as CSSProperties;
 }
+
+/** 前三个版块的色相,供 globals.css 的 `.hero-gradient` 和 `.site-banner` 渐变使用 */
+export function gradientStyle(hues: readonly number[]): CSSProperties {
+  const [a, b, c] = [0, 1, 2].map((i: number) => hues[i] ?? DEFAULT_HUES[i]);
+  return { "--g1": String(a), "--g2": String(b), "--g3": String(c) } as CSSProperties;
+}

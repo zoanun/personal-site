@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { clsx } from "clsx";
 import { snapToId } from "@/lib/snapScroll";
-import { accentStyle } from "@/lib/accent";
+import { accentStyle, gradientStyle } from "@/lib/accent";
 
 export interface NavItemConfig {
   label: string;
@@ -72,9 +72,10 @@ export function SiteHeader({ items }: SiteHeaderProps): ReactElement {
 
   return (
     <header
+      style={gradientStyle(items.map((item: NavItemConfig) => item.hue))}
       className={clsx(
-        "sticky top-0 z-50 backdrop-blur-md bg-background/70 border-b transition-colors",
-        scrolled ? "border-border" : "border-transparent",
+        "site-banner sticky top-0 z-50 text-white transition-shadow",
+        scrolled && "shadow-md",
       )}
     >
       <div className="mx-auto w-full max-w-6xl px-6 sm:px-8 lg:px-12 h-14 flex items-center justify-between">
@@ -91,8 +92,8 @@ export function SiteHeader({ items }: SiteHeaderProps): ReactElement {
           }
           className="group flex items-center gap-2.5"
         >
-          <Logo className="h-5 w-5 text-foreground transition-transform duration-500 group-hover:rotate-[20deg]" />
-          <span className="text-sm font-medium tracking-tight text-foreground/80 group-hover:text-foreground transition-colors">
+          <Logo className="h-5 w-5 transition-transform duration-500 group-hover:rotate-[20deg]" />
+          <span className="text-sm font-medium tracking-tight">
             佐纳
           </span>
         </a>
@@ -114,15 +115,15 @@ export function SiteHeader({ items }: SiteHeaderProps): ReactElement {
               className={clsx(
                 "accent inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs sm:text-sm tracking-tight transition-colors",
                 currentSectionId === item.id
-                  ? "bg-hue-soft text-hue-ink"
-                  : "text-muted hover:text-foreground",
+                  ? "bg-background text-hue-ink"
+                  : "text-white hover:bg-white/15",
               )}
             >
               <span
                 aria-hidden
                 className={clsx(
-                  "h-1.5 w-1.5 rounded-full bg-hue transition-opacity",
-                  currentSectionId === item.id ? "opacity-100" : "opacity-40",
+                  "h-1.5 w-1.5 rounded-full",
+                  currentSectionId === item.id ? "bg-hue" : "bg-white/60",
                 )}
               />
               {item.label}
